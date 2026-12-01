@@ -3,8 +3,8 @@
     "title": "Blog",
     "description": "Artigos e tutoriais sobre desenvolvimento de software, tecnologia e mais.",
     "readMore": "Ler mais",
-    "fallbackRemoteFailed": "Exibindo artigos locais de fallback porque o feed remoto do blog está temporariamente indisponível.",
-    "fallbackNoLocalizedRemotePosts": "Exibindo artigos locais de fallback porque ainda não existem posts remotos destacados para o idioma atual.",
+    "fallbackRemoteFailed": "Não foi possível carregar os artigos agora. Estes são artigos anteriores, em inglês.",
+    "fallbackNoLocalizedRemotePosts": "Ainda não há artigos em destaque neste idioma. Estes são artigos anteriores, em inglês.",
     "comingSoon": "Em breve",
     "comingSoonDescription": "Novos artigos serão publicados em breve. Fique atento!"
   }

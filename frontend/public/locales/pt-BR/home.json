@@ -19,6 +19,10 @@
       "response": "Resposta",
       "response_value": "201 Created"
     },
+    "bugs": {
+      "hide": "Esconder percevejos",
+      "show": "Mostrar percevejos"
+    },
     "evidence": {
       "eyebrow": "Trabalho comprovável",
       "title": "Backend demonstrado em produtos, não apenas em listas de tecnologias.",
