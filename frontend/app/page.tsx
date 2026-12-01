@@ -68,7 +68,7 @@ export default function Home() {
         <ol className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(140px,100%),1fr))] gap-4 border-t pt-2">
           {traceKeys.map((key, position) => (
             <li key={key} className="min-w-0 py-3">
-              <p className="font-mono text-[11px] leading-4 text-muted-foreground">
+              <p className="font-mono text-xs leading-4 text-muted-foreground">
                 {String(position + 1).padStart(2, '0')} / {t('home.trace.' + key)}
               </p>
               <p className="mt-1 font-mono text-[13px] font-medium leading-5 [overflow-wrap:anywhere]">
