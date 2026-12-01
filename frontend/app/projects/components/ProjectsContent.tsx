@@ -14,7 +14,6 @@ interface ProjectsCopy extends ProjectCardLabels {
   otherTitle: string;
 }
 
-const PANEL = 'rounded-md border bg-background p-[clamp(20px,5vw,48px)]';
 const TEXT_LINK = 'inline-flex min-h-[44px] items-center text-sm font-medium underline underline-offset-4';
 
 export function ProjectsContent({ copy, locale }: { copy: ProjectsCopy; locale: ProjectLocale }) {
@@ -24,8 +23,8 @@ export function ProjectsContent({ copy, locale }: { copy: ProjectsCopy; locale: 
   const otherProjects = projects.filter((project) => !project.featured);
 
   return (
-    <div className="mx-auto flex w-full max-w-[1056px] flex-col gap-[clamp(24px,4vw,48px)] px-4 py-[clamp(16px,4vw,48px)]">
-      <header className={PANEL}>
+    <div className="portfolio-page">
+      <header className="portfolio-panel">
         <p className="portfolio-kicker">{copy.eyebrow}</p>
         <h1 className="mt-4 max-w-[720px] text-[clamp(32px,5vw,48px)] font-semibold leading-[1.1]">
           {copy.title}
@@ -35,7 +34,7 @@ export function ProjectsContent({ copy, locale }: { copy: ProjectsCopy; locale: 
 
       <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,640px)]">
         <div className="flex flex-col gap-3 self-start rounded-md border bg-background p-6">
-          <h2 className="text-[clamp(24px,3.4vw,30px)] font-semibold leading-tight">{copy.featuredTitle}</h2>
+          <h2 className="portfolio-title">{copy.featuredTitle}</h2>
           <p className="leading-7 text-muted-foreground">{copy.featuredDescription}</p>
           <span className="font-mono text-xs text-muted-foreground">
             {String(featuredProjects.length).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
@@ -49,8 +48,8 @@ export function ProjectsContent({ copy, locale }: { copy: ProjectsCopy; locale: 
         </div>
       </section>
 
-      <section className={PANEL}>
-        <h2 className="text-[clamp(24px,3.4vw,30px)] font-semibold leading-tight">{copy.otherTitle}</h2>
+      <section className="portfolio-panel">
+        <h2 className="portfolio-title">{copy.otherTitle}</h2>
         <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-4">
           {otherProjects.map((project) => (
             <Card key={project.slug} className="flex flex-col justify-between bg-background shadow-none">
