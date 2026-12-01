@@ -1,22 +1,16 @@
 'use client';
 
-import { useState } from "react";
-import Image from "next/image";
-import { Button } from "@/components/ui/button";
-import {
-  BriefcaseBusiness,
-  Code2,
-  Database,
-  ExternalLink,
-  FileText,
-  FlaskConical,
-  GraduationCap,
-  Layers3,
-  Loader2,
-  ShieldCheck,
-  TestTube2,
-  Workflow,
-} from "lucide-react";
+import { useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Loader2 } from 'lucide-react';
+
+import { DecoderLetter } from '@/components/decoderLetter/decoderLetter';
+import { Button } from '@/components/ui/button';
+import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
+import { isPtBrPathname, withPtBrPrefix } from '@/lib/locale-paths';
+import { cn } from '@/lib/utils';
 
 interface CertificationItem {
   name: string;
@@ -25,92 +19,87 @@ interface CertificationItem {
   year: string;
 }
 
-interface SignalItem {
-  label: string;
-  value: string;
-}
-
-interface FocusItem {
+interface TitledText {
   title: string;
   description: string;
-}
-
-interface ExperienceItem {
-  role: string;
-  organization: string;
-  period: string;
-  summary: string;
-  bullets: string[];
-}
-
-interface ProjectItem {
-  title: string;
-  description: string;
-  stack: string;
-  href?: string;
 }
 
 interface AboutCopy {
   title: string;
-  subtitle: string;
-  hero: {
-    eyebrow: string;
-    headline: string;
-    description: string;
-    badges: string[];
-  };
-  profileSignals: SignalItem[];
-  focus: {
-    title: string;
-    items: FocusItem[];
-  };
-  journey: {
-    title: string;
-    description: string[];
-  };
+  hero: { eyebrow: string; headline: string; description: string };
+  profileSignals: { label: string; value: string }[];
+  focus: { title: string; items: TitledText[] };
+  journey: { description: string[] };
   experience: {
     title: string;
-    items: ExperienceItem[];
+    items: { role: string; organization: string; period: string; summary: string; bullets: string[] }[];
   };
-  selectedProjects: {
-    title: string;
-    items: ProjectItem[];
-  };
-  whatSetsMeApart: {
-    title: string;
-    description: string;
-  };
+  whatSetsMeApart: TitledText;
   education: {
     title: string;
-    computerScience: { title: string; description: string };
-    doctorate: { title: string; description: string };
-    masters: { title: string; description: string };
-    agronomy: { title: string; description: string };
+    computerScience: TitledText;
+    doctorate: TitledText;
+    masters: TitledText;
+    agronomy: TitledText;
   };
   skills: {
     title: string;
-    backend: { title: string; description: string };
-    testing: { title: string; description: string };
-    frontend: { title: string; description: string };
-    databases: { title: string; description: string };
-    devops: { title: string; description: string };
-    tools: { title: string; description: string };
+    backend: TitledText;
+    testing: TitledText;
+    frontend: TitledText;
+    databases: TitledText;
+    devops: TitledText;
+    tools: TitledText;
   };
-  certifications: {
-    title: string;
-    items: CertificationItem[];
-  };
+  certifications: { title: string; items: CertificationItem[] };
   downloadResume: string;
+  viewProjects: string;
+  moreAbout: string;
+  viewActivities: string;
+  viewAllCertifications: string;
 }
 
-const focusIcons = [Code2, TestTube2, Workflow];
-const skillIcons = [Layers3, TestTube2, Code2, Database, ShieldCheck, Workflow];
+const VISIBLE_CERTIFICATIONS = 2;
 
-function getStackTags(stack: string): string[] {
-  return stack
-    .split(',')
-    .map((tag) => tag.trim())
-    .filter(Boolean);
+/** Native disclosure, closed by default. `context` names it for screen readers. */
+function Disclosure({
+  label,
+  context,
+  className,
+  children,
+}: {
+  label: string;
+  context?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <details className={cn('group', className)}>
+      <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
+        {label}
+        {context ? <span className="sr-only">: {context}</span> : null}
+        <span aria-hidden="true" className="transition-transform group-open:rotate-45">
+          +
+        </span>
+      </summary>
+      {children}
+    </details>
+  );
+}
+
+function CertificationList({ items }: { items: CertificationItem[] }) {
+  return (
+    <ul>
+      {items.map((cert) => (
+        <li key={cert.name + cert.year} className="border-t py-3">
+          <h3 className="font-semibold leading-6">{cert.name}</h3>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">
+            {[cert.institution, cert.hours, cert.year].filter(Boolean).join(' · ')}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export function AboutContent({
@@ -121,6 +110,8 @@ export function AboutContent({
   lang: 'en' | 'pt-BR';
 }) {
   const [downloading, setDownloading] = useState(false);
+  const pathname = usePathname();
+  const projectsHref = isPtBrPathname(pathname) ? withPtBrPrefix('/projects') : '/projects';
 
   const handleDownload = async () => {
     if (downloading) return;
@@ -164,6 +155,8 @@ export function AboutContent({
     }
   };
 
+  // The first journey paragraph is the summary; the second tells the research background.
+  const [journeySummary, researchBackground] = copy.journey.description;
   const skillGroups = [
     copy.skills.backend,
     copy.skills.testing,
@@ -172,242 +165,150 @@ export function AboutContent({
     copy.skills.devops,
     copy.skills.tools,
   ];
+  const education = [
+    copy.education.computerScience,
+    copy.education.doctorate,
+    copy.education.masters,
+    copy.education.agronomy,
+  ];
+  const certifications = copy.certifications.items;
 
   return (
-    <div className="container mx-auto px-[15px] py-12">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-12 flex flex-col gap-4">
-          <p className="text-sm font-medium uppercase tracking-[0.18em] text-muted-foreground">
-            {copy.hero.eyebrow}
-          </p>
-          <h1 className="text-3xl font-bold">{copy.title}</h1>
-          <p className="max-w-3xl text-muted-foreground">{copy.subtitle}</p>
-          <div className="flex flex-wrap gap-2">
-            {copy.hero.badges.map((badge) => (
-              <span
-                key={badge}
-                className="rounded-md border bg-secondary px-2 py-1 text-sm text-secondary-foreground"
-              >
-                {badge}
+    <div className="portfolio-page">
+      <section className="portfolio-panel">
+        <div className="flex flex-wrap items-start gap-8">
+          <Image
+            src="/images/home/profilelinkedin.jpeg"
+            alt="Mateus Ribeiro de Campos"
+            width={160}
+            height={160}
+            className="h-40 w-40 rounded-full border-2 object-cover"
+            priority
+          />
+          <div className="flex min-w-0 flex-[1_1_min(100%,520px)] flex-col gap-3">
+            <p className="portfolio-kicker">{copy.title}</p>
+            {/* The invisible final text sets the size; the animation runs on top of it,
+                so its random glyph widths can never move the page. */}
+            <p className="font-mono text-xs leading-5 text-muted-foreground">
+              <span className="sr-only">{copy.hero.eyebrow}</span>
+              <span aria-hidden="true" className="relative block min-h-[40px]">
+                <span className="invisible">{copy.hero.eyebrow}</span>
+                <span className="absolute inset-0 overflow-hidden">
+                  <DecoderLetter text={copy.hero.eyebrow} />
+                </span>
               </span>
-            ))}
-          </div>
-          <div>
-            <Button onClick={handleDownload} disabled={downloading}>
-              {downloading ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <FileText className="mr-2 h-4 w-4" />
-              )}
-              {copy.downloadResume}
-            </Button>
+            </p>
+            <h1 className="text-[clamp(24px,3.6vw,34px)] font-semibold leading-tight">{copy.hero.headline}</h1>
+            <p className="leading-7 text-muted-foreground">{researchBackground}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <Button size="lg" className="px-5" onClick={handleDownload} disabled={downloading}>
+                {downloading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+                {copy.downloadResume}
+              </Button>
+              <Button asChild size="lg" variant="outline" className="px-5">
+                <Link href={projectsHref}>{copy.viewProjects}</Link>
+              </Button>
+            </div>
           </div>
         </div>
 
-        <section className="mb-12 grid gap-8 lg:grid-cols-[220px_1fr] lg:items-start">
-          <div className="relative mx-auto h-44 w-44 overflow-hidden rounded-full border-4 border-primary shadow-xl ring-4 ring-primary/20 lg:mx-0 lg:h-52 lg:w-52">
-            <Image
-              src="/images/home/profilelinkedin.jpeg"
-              alt="Mateus Ribeiro de Campos"
-              fill
-              sizes="(max-width: 1024px) 176px, 208px"
-              className="object-cover"
-              priority
-            />
+        <Disclosure label={copy.moreAbout} className="mt-4 border-t pt-1">
+          <div className="flex flex-col gap-3 pt-2 leading-7 text-muted-foreground">
+            <p>{copy.hero.description}</p>
+            <p>{journeySummary}</p>
+            <h2 className="mt-2 font-semibold text-foreground">{copy.whatSetsMeApart.title}</h2>
+            <p>{copy.whatSetsMeApart.description}</p>
           </div>
+        </Disclosure>
 
-          <div className="space-y-6">
-            <div className="space-y-3">
-              <h2 className="text-2xl font-semibold leading-tight">
-                {copy.hero.headline}
-              </h2>
-              <p className="leading-7 text-muted-foreground">
-                {copy.hero.description}
-              </p>
+        <dl className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(min(180px,100%),1fr))] gap-5 border-t pt-5">
+          {copy.profileSignals.map((signal) => (
+            <div key={signal.label}>
+              <dt className="portfolio-kicker">{signal.label}</dt>
+              <dd className="mt-1.5 text-[15px] font-semibold leading-6">{signal.value}</dd>
             </div>
+          ))}
+        </dl>
+      </section>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              {copy.profileSignals.map((signal) => (
-                <div key={signal.label} className="rounded-lg border bg-card p-4">
-                  <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                    {signal.label}
-                  </p>
-                  <p className="mt-2 font-semibold">{signal.value}</p>
-                </div>
+      <section className="portfolio-panel">
+        <h2 className="portfolio-title">{copy.focus.title}</h2>
+        <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-6">
+          {copy.focus.items.map((item) => (
+            <div key={item.title} className="border-t pt-4">
+              <h3 className="font-semibold leading-6">{item.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="portfolio-panel">
+        <h2 className="portfolio-title">{copy.experience.title}</h2>
+        <ol className="mt-6">
+          {copy.experience.items.map((item) => (
+            <li key={item.role + item.organization} className="flex flex-wrap gap-x-6 gap-y-2 border-t py-6">
+              <p className="flex-[0_0_160px] font-mono text-xs leading-7 text-muted-foreground">{item.period}</p>
+              <div className="min-w-0 flex-[1_1_320px]">
+                <h3 className="text-lg font-semibold leading-7">{item.role}</h3>
+                <p className="mt-1 text-sm leading-6">{item.organization}</p>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.summary}</p>
+                <Disclosure label={copy.viewActivities} context={item.role} className="mt-1">
+                  <ul className="list-disc space-y-2 pb-1 pl-5 text-sm leading-6 text-muted-foreground">
+                    {item.bullets.map((bullet) => (
+                      <li key={bullet}>{bullet}</li>
+                    ))}
+                  </ul>
+                </Disclosure>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="portfolio-panel">
+        <h2 id="stack-title" className="portfolio-title">{copy.skills.title}</h2>
+        <div className="mt-6">
+          <Table aria-labelledby="stack-title">
+            <TableBody>
+              {skillGroups.map((group) => (
+                <TableRow key={group.title}>
+                  <th scope="row" className="w-[28%] py-4 pr-3 text-left align-top font-semibold [overflow-wrap:anywhere]">
+                    {group.title}
+                  </th>
+                  <TableCell className="px-0 align-top leading-5 text-muted-foreground">{group.description}</TableCell>
+                </TableRow>
               ))}
-            </div>
-          </div>
-        </section>
+            </TableBody>
+          </Table>
+        </div>
+      </section>
 
-        <section className="mb-12 grid gap-8 lg:grid-cols-[0.78fr_1fr]">
-          <div className="space-y-4">
-            <h2 className="text-2xl font-semibold">{copy.journey.title}</h2>
-            <div className="space-y-4 leading-7 text-muted-foreground">
-              {copy.journey.description.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            <h2 className="text-2xl font-semibold">{copy.focus.title}</h2>
-            <div className="grid gap-4 sm:grid-cols-3">
-              {copy.focus.items.map((item, index) => {
-                const Icon = focusIcons[index % focusIcons.length];
-
-                return (
-                  <article key={item.title} className="rounded-lg border bg-card p-5">
-                    <Icon className="mb-4 h-5 w-5 text-primary" />
-                    <h3 className="font-semibold">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                      {item.description}
-                    </p>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        <section className="mb-12">
-          <div className="mb-6 flex items-center gap-3">
-            <BriefcaseBusiness className="h-5 w-5 text-primary" />
-            <h2 className="text-2xl font-semibold">{copy.experience.title}</h2>
-          </div>
-          <div className="grid gap-4 lg:grid-cols-2">
-            {copy.experience.items.map((item) => (
-              <article
-                key={`${item.role}-${item.organization}`}
-                className="rounded-lg border bg-card p-5"
-              >
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
-                  <div>
-                    <h3 className="font-semibold">{item.role}</h3>
-                    <p className="text-sm text-muted-foreground">{item.organization}</p>
-                  </div>
-                  <span className="text-sm text-muted-foreground">{item.period}</span>
-                </div>
-                <p className="mt-4 text-sm leading-6 text-muted-foreground">{item.summary}</p>
-                <ul className="mt-4 space-y-2">
-                  {item.bullets.map((bullet) => (
-                    <li key={bullet} className="flex gap-2 text-sm text-muted-foreground">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                      <span>{bullet}</span>
-                    </li>
-                  ))}
-                </ul>
-              </article>
+      <section className="portfolio-panel grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-12">
+        <div>
+          <h2 className="portfolio-title mb-6">{copy.education.title}</h2>
+          <ul>
+            {education.map((item) => (
+              <li key={item.title} className="border-t py-3">
+                <h3 className="font-semibold leading-6">{item.title}</h3>
+                <p className="mt-1 text-sm leading-6 text-muted-foreground">{item.description}</p>
+              </li>
             ))}
-          </div>
-        </section>
-
-        <section className="mb-12">
-          <div className="mb-6 flex items-center gap-3">
-            <Code2 className="h-5 w-5 text-primary" />
-            <h2 className="text-2xl font-semibold">{copy.selectedProjects.title}</h2>
-          </div>
-          <div className="grid gap-4 lg:grid-cols-2">
-            {copy.selectedProjects.items.map((project) => (
-              <article key={project.title} className="rounded-lg border bg-card p-5">
-                <div className="flex items-start justify-between gap-4">
-                  <h3 className="font-semibold">{project.title}</h3>
-                  {project.href && (
-                    <a
-                      href={project.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={project.title}
-                      className="text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
-                  )}
-                </div>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">{project.description}</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {getStackTags(project.stack).map((tag) => (
-                    <span
-                      key={`${project.title}-${tag}`}
-                      className="rounded-md border bg-secondary px-2 py-1 text-sm text-secondary-foreground"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="mb-12 max-w-3xl space-y-3">
-            <h2 className="text-2xl font-semibold">{copy.whatSetsMeApart.title}</h2>
-            <p className="leading-7 text-muted-foreground">{copy.whatSetsMeApart.description}</p>
-        </section>
-
-        <section className="mb-12">
-          <h2 className="mb-6 text-2xl font-semibold">{copy.skills.title}</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {skillGroups.map((skill, index) => {
-              const Icon = skillIcons[index % skillIcons.length];
-
-              return (
-                <article key={skill.title} className="rounded-lg border bg-card p-4">
-                  <Icon className="mb-3 h-5 w-5 text-primary" />
-                  <h3 className="font-medium">{skill.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    {skill.description}
-                  </p>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="grid gap-8 lg:grid-cols-2">
-          <div>
-            <div className="mb-6 flex items-center gap-3">
-              <GraduationCap className="h-5 w-5 text-primary" />
-              <h2 className="text-2xl font-semibold">{copy.education.title}</h2>
-            </div>
-            <ul className="space-y-3">
-              {[
-                copy.education.computerScience,
-                copy.education.doctorate,
-                copy.education.masters,
-                copy.education.agronomy,
-              ].map((item) => (
-                <li key={item.title} className="rounded-lg border bg-card p-4">
-                  <h3 className="font-medium">{item.title}</h3>
-                  <p className="text-sm text-muted-foreground">{item.description}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <div className="mb-6 flex items-center gap-3">
-              <FlaskConical className="h-5 w-5 text-primary" />
-              <h2 className="text-2xl font-semibold">{copy.certifications.title}</h2>
-            </div>
-            <ul className="space-y-3">
-              {copy.certifications.items.map((cert) => (
-                <li key={`${cert.name}-${cert.year}`} className="rounded-lg border bg-card p-4">
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                    <div>
-                      <h3 className="font-medium">{cert.name}</h3>
-                      <p className="text-sm text-muted-foreground">{cert.institution}</p>
-                    </div>
-                    <div className="shrink-0 text-sm text-muted-foreground sm:text-right">
-                      {cert.hours && <span className="mr-2">{cert.hours}</span>}
-                      <span>{cert.year}</span>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      </div>
+          </ul>
+        </div>
+        <div>
+          <h2 className="portfolio-title mb-6">{copy.certifications.title}</h2>
+          <CertificationList items={certifications.slice(0, VISIBLE_CERTIFICATIONS)} />
+          {certifications.length > VISIBLE_CERTIFICATIONS ? (
+            <Disclosure
+              label={copy.viewAllCertifications.replace('{n}', String(certifications.length))}
+              className="border-t pt-1"
+            >
+              <CertificationList items={certifications.slice(VISIBLE_CERTIFICATIONS)} />
+            </Disclosure>
+          ) : null}
+        </div>
+      </section>
     </div>
   );
 }

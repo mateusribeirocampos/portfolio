@@ -194,6 +194,10 @@
       ]
     },
     "resumeFile": "/resume-en-port.pdf",
+    "viewProjects": "View projects",
+    "moreAbout": "More about me",
+    "viewActivities": "See what I did",
+    "viewAllCertifications": "See all {n} certifications",
     "downloadResume": "Download Resume"
   }
 }
