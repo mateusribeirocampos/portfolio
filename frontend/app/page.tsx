@@ -32,9 +32,10 @@ export default function Home() {
               the animation runs on top of it and can never move the page. */}
           <p className="flex min-h-[40px] items-center font-mono text-[13px] leading-5">
             <span className="sr-only">{eyebrow}</span>
-            <span aria-hidden="true" className="relative block">
+            <span aria-hidden="true" className="relative block font-bold">
               <span className="invisible">{eyebrow}</span>
-              <span className="absolute inset-0 overflow-hidden">
+              {/* Never clip this: a sub-pixel difference would hide the last word. */}
+              <span className="absolute inset-y-0 left-0 -right-[1ch]">
                 <DecoderText text={eyebrow} />
               </span>
             </span>

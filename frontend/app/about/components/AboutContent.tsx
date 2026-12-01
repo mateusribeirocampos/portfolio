@@ -193,7 +193,8 @@ export function AboutContent({
               <span className="sr-only">{copy.hero.eyebrow}</span>
               <span aria-hidden="true" className="relative block min-h-[40px]">
                 <span className="invisible">{copy.hero.eyebrow}</span>
-                <span className="absolute inset-0 overflow-hidden">
+                {/* Never clip this: a sub-pixel difference would hide the last word. */}
+                <span className="absolute inset-y-0 left-0 -right-[1ch]">
                   <DecoderLetter text={copy.hero.eyebrow} />
                 </span>
               </span>
