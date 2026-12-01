@@ -19,6 +19,10 @@
       "response": "Response",
       "response_value": "201 Created"
     },
+    "bugs": {
+      "hide": "Hide bugs",
+      "show": "Show bugs"
+    },
     "evidence": {
       "eyebrow": "Work you can inspect",
       "title": "Backend demonstrated through products, not technology lists.",
