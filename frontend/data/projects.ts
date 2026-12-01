@@ -143,7 +143,7 @@ export const projects: Project[] = [
       en: 'Web platform for searching registered crop protection products using AGROFIT data from the Brazilian Ministry of Agriculture, obtained through the Embrapa AgroAPI. An independent, informational service with a Java/Spring Boot backend, PostgreSQL and a Next.js frontend.',
       'pt-BR': 'Plataforma web para consultar defensivos agrícolas registrados, com dados do AGROFIT, do Ministério da Agricultura e Pecuária, obtidos pela Embrapa AgroAPI. É um serviço independente e informativo, com backend Java/Spring Boot, PostgreSQL e frontend Next.js.',
     },
-    image: '/images/projects/defensivocerto.png',
+    image: '/images/projects/defensivo-certo.png',
     tags: ['Java 21', 'Spring Boot', 'Spring Security', 'PostgreSQL', 'Next.js', 'Docker'],
     architecture: ['Next.js', 'Java 21 API', 'PostgreSQL', 'Embrapa AgroAPI (AGROFIT)'],
     evidence: [
