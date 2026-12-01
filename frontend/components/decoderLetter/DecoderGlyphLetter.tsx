@@ -13,6 +13,9 @@ export function DecoderGlyphLetter({ glyphs, interval = 120, className = "" }: D
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
+    // With reduced motion the real letter (index 0) is never swapped.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
     let count = 0;
     const id = setInterval(() => {
       count++;

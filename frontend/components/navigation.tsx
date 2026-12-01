@@ -1,10 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 import { getThemeToggleState } from "@/lib/theme-toggle-label";
@@ -14,19 +20,56 @@ import { DecoderGlyphLetter } from "@/components/decoderLetter/DecoderGlyphLette
 import { glyphsM, glyphsR, glyphsC } from "@/components/decoderLetter/glyphs";
 import { INDEXABLE_CLEAN_PATHS, isPtBrPathname, stripPtBrPrefix, withPtBrPrefix } from "@/lib/locale-paths";
 
+const LANGUAGES = [
+  { locale: 'en', name: 'English', flag: '🇺🇸' },
+  { locale: 'pt-BR', name: 'Português', flag: '🇧🇷' },
+] as const;
+
+function LanguageMenu({
+  label,
+  currentLocale,
+  onSelect,
+}: {
+  label: string;
+  currentLocale: string;
+  onSelect: (locale: string) => void;
+}) {
+  return (
+    // Not modal: the page keeps scrolling and the sticky bar does not shift.
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" className="h-11 w-11" title={label} aria-label={label}>
+          <BiWorld className="h-5 w-5" aria-hidden="true" />
+          <span className="ml-1 text-xs" aria-hidden="true">
+            {currentLocale === 'pt-BR' ? '🇧🇷' : '🇺🇸'}
+          </span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-36">
+        {LANGUAGES.map((language) => (
+          <DropdownMenuItem
+            key={language.locale}
+            onSelect={() => onSelect(language.locale)}
+            aria-current={currentLocale === language.locale ? 'true' : undefined}
+            className={cn('min-h-[44px] cursor-pointer px-3', currentLocale === language.locale && 'bg-accent/50')}
+          >
+            <span className="mr-2 font-bold" aria-hidden="true">
+              {language.flag}
+            </span>
+            <span lang={language.locale}>{language.name}</span>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 export function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
   const [hasMounted, setHasMounted] = useState(false);
   const pathname = usePathname();
   const { theme, resolvedTheme, setTheme } = useTheme();
   const { t, i18n } = useTranslation('common');
-
-  // Language dropdown states
-  const [isDesktopLangDropdownOpen, setIsDesktopLangDropdownOpen] = useState(false);
-  const [isMobileLangDropdownOpen, setIsMobileLangDropdownOpen] = useState(false);
-
-  const langDesktopDropdownRef = useRef<HTMLDivElement | null>(null);
-  const langMobileDropdownRef = useRef<HTMLDivElement | null>(null);
 
   const currentLocale = i18n.language || 'en';
   const themeToggle = getThemeToggleState({
@@ -68,39 +111,9 @@ export function Navigation() {
     setHasMounted(true);
   }, []);
 
-  // Handle clicks outside dropdown
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        langDesktopDropdownRef.current &&
-        event.target instanceof Node &&
-        !langDesktopDropdownRef.current.contains(event.target)
-      ) {
-        setIsDesktopLangDropdownOpen(false);
-      }
-      if (
-        langMobileDropdownRef.current &&
-        event.target instanceof Node &&
-        !langMobileDropdownRef.current.contains(event.target)
-      ) {
-        setIsMobileLangDropdownOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
-
   // Handle language change: persist the cookie and move to the URL variant
   // of the target language (/about <-> /pt-BR/about)
-  const handleLanguageChange = (locale: string, isMobile: boolean) => {
-    if (isMobile) {
-      setIsMobileLangDropdownOpen(false);
-    } else {
-      setIsDesktopLangDropdownOpen(false);
-    }
-
+  const handleLanguageChange = (locale: string) => {
     // Set the cookie to persist the language selection
     document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=31536000; samesite=lax`;
 
@@ -126,11 +139,17 @@ export function Navigation() {
       className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
     >
       <div className="container flex h-16 items-center justify-between">
-        <Link href="/" className="font-bold text-xl ml-4 md:ml-6 lg:ml-8">
-          <DecoderGlyphLetter glyphs={glyphsM} className="decoder-m-glyph" />
-          <DecoderGlyphLetter glyphs={glyphsR} className="decoder-m-glyph" />
-          <DecoderGlyphLetter glyphs={glyphsC} className="decoder-m-glyph" />
-          | Backend Developer
+        <Link
+          href={localizePath('/')}
+          aria-label="MRC, Backend Developer"
+          className="font-bold text-xl ml-4 md:ml-6 lg:ml-8"
+        >
+          <span aria-hidden="true">
+            <DecoderGlyphLetter glyphs={glyphsM} className="decoder-m-glyph" />
+            <DecoderGlyphLetter glyphs={glyphsR} className="decoder-m-glyph" />
+            <DecoderGlyphLetter glyphs={glyphsC} className="decoder-m-glyph" />
+            | Backend Developer
+          </span>
         </Link>
 
         {/* Desktop Navigation */}
@@ -150,54 +169,11 @@ export function Navigation() {
             </Link>
           ))}
 
-          {/* Language dropdown for desktop */}
-          <div className="relative" ref={langDesktopDropdownRef}>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => {
-                setIsDesktopLangDropdownOpen(!isDesktopLangDropdownOpen);
-              }}
-              title={uiLabels.language}
-              aria-label={uiLabels.language}
-              className="flex items-center justify-center"
-            >
-              <BiWorld className="h-5 w-5" />
-              <span className="ml-1 text-xs">
-                {currentLocale === "pt-BR" ? "🇧🇷" : "🇺🇸"}
-              </span>
-            </Button>
-
-            {isDesktopLangDropdownOpen && (
-              <div className="absolute top-full right-0 mt-2 w-32 bg-background rounded-md shadow-lg border border-border z-50">
-                <div className="py-1">
-                  <button
-                    onClick={() => handleLanguageChange('en', false)}
-                    className={cn(
-                      "flex items-center w-full px-4 py-2 text-sm text-left hover:bg-accent",
-                      currentLocale === "en" ? "bg-accent/50" : ""
-                    )}
-                  >
-                    <span className="mr-2 font-bold">🇺🇸</span>
-                    <span>English</span>
-                  </button>
-                  <button
-                    onClick={() => handleLanguageChange('pt-BR', false)}
-                    className={cn(
-                      "flex items-center w-full px-4 py-2 text-sm text-left hover:bg-accent",
-                      currentLocale === "pt-BR" ? "bg-accent/50" : ""
-                    )}
-                  >
-                    <span className="mr-2 font-bold">🇧🇷</span>
-                    <span>Português</span>
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+          <LanguageMenu label={uiLabels.language} currentLocale={currentLocale} onSelect={handleLanguageChange} />
           <Button
             variant="ghost"
             size="icon"
+            className="h-11 w-11"
             onClick={() => setTheme(themeToggle.nextTheme)}
             aria-label={uiLabels.theme}
             title={uiLabels.theme}
@@ -209,55 +185,12 @@ export function Navigation() {
 
         {/* Mobile Navigation */}
         <div className="md:hidden flex items-center gap-2">
-          {/* Language dropdown for mobile */}
-          <div className="relative" ref={langMobileDropdownRef}>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => {
-                setIsMobileLangDropdownOpen(!isMobileLangDropdownOpen);
-              }}
-              title={uiLabels.language}
-              aria-label={uiLabels.language}
-            >
-              <BiWorld className="h-5 w-5" />
-              <span className="ml-1 text-xs">
-                {currentLocale === 'pt-BR' ? '🇧🇷' : '🇺🇸'}
-              </span>
-            </Button>
-
-            {isMobileLangDropdownOpen && (
-              <div className="absolute top-full right-0 mt-2 w-32 bg-background rounded-md shadow-lg border border-border z-50">
-                <div className="py-1">
-                  <button
-                    onClick={() => handleLanguageChange('en', true)}
-                    className={cn(
-                      "flex items-center w-full px-4 py-2 text-sm text-left hover:bg-accent",
-                      currentLocale === "en" ? "bg-accent/50" : ""
-                    )}
-                  >
-                    <span className="mr-2 font-bold">🇺🇸</span>
-                    <span>English</span>
-                  </button>
-                  <button
-                    onClick={() => handleLanguageChange('pt-BR', true)}
-                    className={cn(
-                      "flex items-center w-full px-4 py-2 text-sm text-left hover:bg-accent",
-                      currentLocale === "pt-BR" ? "bg-accent/50" : ""
-                    )}
-                  >
-                    <span className="mr-2 font-bold">🇧🇷</span>
-                    <span>Português</span>
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+          <LanguageMenu label={uiLabels.language} currentLocale={currentLocale} onSelect={handleLanguageChange} />
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setIsOpen(!isOpen)}
-            className="mr-2"
+            className="mr-2 h-11 w-11"
             aria-controls="mobile-navigation-menu"
             aria-expanded={isOpen}
             aria-label={isOpen ? uiLabels.closeMenu : uiLabels.openMenu}
@@ -268,6 +201,7 @@ export function Navigation() {
           <Button
             variant="ghost"
             size="icon"
+            className="h-11 w-11"
             onClick={() => setTheme(themeToggle.nextTheme)}
             aria-label={uiLabels.theme}
             title={uiLabels.theme}
@@ -287,7 +221,7 @@ export function Navigation() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "block px-3 py-2 rounded-md text-base font-medium",
+                  "flex min-h-[44px] items-center px-3 rounded-md text-base font-medium",
                   pathname === item.href
                     ? "bg-primary/10 text-foreground"
                     : "text-foreground/60 hover:bg-primary/10"
