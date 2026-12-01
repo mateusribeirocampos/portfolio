@@ -45,7 +45,7 @@ const labels = {
 
 const contact = {
   github: 'https://github.com/mateusribeirocampos',
-  linkedin: 'https://www.linkedin.com/in/mateus-ribeiro-de-campos-6a135331/',
+  linkedin: 'https://www.linkedin.com/in/mateus-ribeiro-de-campos-6a135331',
 };
 
 function resolveLabels(locale) {

@@ -46,7 +46,7 @@ export function Footer() {
                 <FaGithub className="h-5 w-5" />
               </Link>
               <Link
-                href="https://www.linkedin.com/in/mateus-ribeiro-de-campos-6a135331/"
+                href="https://www.linkedin.com/in/mateus-ribeiro-de-campos-6a135331"
                 target="_blank"
                 className="text-muted-foreground hover:text-foreground"
                 aria-label={t("footer.linkedinLabel")}

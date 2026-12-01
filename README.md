@@ -26,7 +26,7 @@ This is not just a static portfolio — it's a **full-stack web application** de
 **Live URL**: [mateusrcampos.com.br](https://mateusrcampos.com.br/)
 **Backend API**: [portfolio-backend-ns0j.onrender.com](https://portfolio-backend-ns0j.onrender.com)
 **GitHub**: [github.com/mateusribeirocampos](https://github.com/mateusribeirocampos)
-**LinkedIn**: [linkedin.com/in/mateus-ribeiro-de-campos-6a135331](https://www.linkedin.com/in/mateus-ribeiro-de-campos-6a135331/)
+**LinkedIn**: [linkedin.com/in/mateus-ribeiro-de-campos-6a135331](https://www.linkedin.com/in/mateus-ribeiro-de-campos-6a135331)
 
 ---
 
@@ -446,7 +446,7 @@ ML-based image similarity and recommendation system.
 **Open to junior positions in software development.**
 *Bridging analytical science with modern software engineering.*
 
-[mateusrcampos.com.br](https://mateusrcampos.com.br/) · [GitHub](https://github.com/mateusribeirocampos) · [LinkedIn](https://www.linkedin.com/in/mateus-ribeiro-de-campos-6a135331/)
+[mateusrcampos.com.br](https://mateusrcampos.com.br/) · [GitHub](https://github.com/mateusribeirocampos) · [LinkedIn](https://www.linkedin.com/in/mateus-ribeiro-de-campos-6a135331)
 
 *Last updated: July 2026*
 
