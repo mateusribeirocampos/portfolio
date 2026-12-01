@@ -117,7 +117,7 @@ export function ProjectsContent({ copy, locale }: { copy: ProjectsCopy; locale: 
             >
               <div className="grid gap-8 lg:grid-cols-[0.84fr_1.16fr] lg:gap-12">
                 <div className="space-y-6">
-                  <div className="portfolio-rule relative aspect-[4/3] overflow-hidden rounded-md border">
+                  <div className="portfolio-rule relative aspect-video overflow-hidden rounded-md border">
                     <ProjectImage project={project} priority={projectIndex === 0} />
                   </div>
 

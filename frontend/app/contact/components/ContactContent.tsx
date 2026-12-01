@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { FaGithub, FaXTwitter, FaLinkedin } from "react-icons/fa6";
 import Link from 'next/link';
+import { submitContact } from '@/lib/contact-submit';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -20,13 +21,17 @@ interface ContactCopy {
     message: string;
     messagePlaceholder: string;
     send: string;
-    sending?: string;
-    successTitle?: string;
-    successMessage?: string;
-    sendAnother?: string;
+    sending: string;
+    successTitle: string;
+    successMessage: string;
+    sendAnother: string;
+    error: string;
   };
   social: {
     title: string;
+    github: string;
+    linkedin: string;
+    twitter: string;
   };
 }
 
@@ -45,23 +50,12 @@ export function ContactContent({ copy }: { copy: ContactCopy }) {
     setErrorMsg('');
 
     try {
-      const res = await fetch(`${API_URL}/api/contact`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.message || 'Erro ao enviar mensagem');
-      }
-
+      await submitContact({ apiUrl: API_URL, form, fallbackMessage: copy.form.error });
       setStatus('success');
       setForm({ name: '', email: '', message: '' });
     } catch (err: unknown) {
       setStatus('error');
-      setErrorMsg(err instanceof Error ? err.message : 'Erro inesperado');
+      setErrorMsg(err instanceof Error ? err.message : copy.form.error);
     }
   };
 
@@ -78,13 +72,13 @@ export function ContactContent({ copy }: { copy: ContactCopy }) {
             {status === 'success' ? (
               <div className="rounded-lg border border-green-500 bg-green-50 dark:bg-green-950 p-6 text-center space-y-2">
                 <p className="text-green-700 dark:text-green-300 font-semibold text-lg">
-                  {copy.form.successTitle || 'Mensagem enviada!'}
+                  {copy.form.successTitle}
                 </p>
                 <p className="text-green-600 dark:text-green-400 text-sm">
-                  {copy.form.successMessage || 'Obrigado pelo contato. Responderei em breve.'}
+                  {copy.form.successMessage}
                 </p>
                 <Button variant="outline" className="mt-4" onClick={() => setStatus('idle')}>
-                  {copy.form.sendAnother || 'Enviar outra mensagem'}
+                  {copy.form.sendAnother}
                 </Button>
               </div>
             ) : (
@@ -139,7 +133,7 @@ export function ContactContent({ copy }: { copy: ContactCopy }) {
                 )}
 
                 <Button className="w-full" type="submit" disabled={status === 'loading'}>
-                  {status === 'loading' ? (copy.form.sending || 'Enviando...') : copy.form.send}
+                  {status === 'loading' ? copy.form.sending : copy.form.send}
                 </Button>
               </form>
             )}
@@ -149,21 +143,21 @@ export function ContactContent({ copy }: { copy: ContactCopy }) {
             <div>
               <h2 className="text-xl font-semibold mb-4">{copy.social.title}</h2>
               <div className="flex gap-4">
-                <Link href="https://github.com/mateusribeirocampos" target="_blank" rel="noopener noreferrer" aria-label="Perfil no GitHub">
-                  <Button variant="outline" size="icon" aria-label="Perfil no GitHub">
-                    <FaGithub className="h-4 w-4" />
-                  </Button>
-                </Link>
-                <Link href="https://www.linkedin.com/in/mateus-ribeiro-de-campos-6a135331/" target="_blank" rel="noopener noreferrer" aria-label="Perfil no LinkedIn">
-                  <Button variant="outline" size="icon" aria-label="Perfil no LinkedIn">
-                    <FaLinkedin className="h-4 w-4" />
-                  </Button>
-                </Link>
-                <Link href="https://x.com/MateusR1Campos" target="_blank" rel="noopener noreferrer" aria-label="Perfil no X (Twitter)">
-                  <Button variant="outline" size="icon" aria-label="Perfil no X (Twitter)">
-                    <FaXTwitter className="h-4 w-4" />
-                  </Button>
-                </Link>
+                <Button asChild variant="outline" size="icon">
+                  <Link href="https://github.com/mateusribeirocampos" target="_blank" rel="noopener noreferrer" aria-label={copy.social.github}>
+                    <FaGithub className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" size="icon">
+                  <Link href="https://www.linkedin.com/in/mateus-ribeiro-de-campos-6a135331/" target="_blank" rel="noopener noreferrer" aria-label={copy.social.linkedin}>
+                    <FaLinkedin className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" size="icon">
+                  <Link href="https://x.com/MateusR1Campos" target="_blank" rel="noopener noreferrer" aria-label={copy.social.twitter}>
+                    <FaXTwitter className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </Button>
               </div>
             </div>
           </div>
