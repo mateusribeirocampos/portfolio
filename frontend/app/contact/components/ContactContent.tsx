@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { FaGithub, FaXTwitter, FaLinkedin } from "react-icons/fa6";
-import Link from 'next/link';
 import { submitContact } from '@/lib/contact-submit';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -32,6 +32,7 @@ interface ContactCopy {
     github: string;
     linkedin: string;
     twitter: string;
+    email: string;
   };
 }
 
@@ -59,37 +60,49 @@ export function ContactContent({ copy }: { copy: ContactCopy }) {
     }
   };
 
-  return (
-    <div className="container mx-auto px-[15px] py-12">
-      <div className="max-w-4xl mx-auto">
-        <div className="flex flex-col gap-4 mb-12">
-          <h1 className="text-3xl font-bold">{copy.title}</h1>
-          <p className="text-muted-foreground">{copy.description}</p>
-        </div>
+  const channels = [
+    { label: copy.social.github, handle: 'mateusribeirocampos', href: 'https://github.com/mateusribeirocampos' },
+    {
+      label: copy.social.linkedin,
+      handle: 'mateus-ribeiro-de-campos-6a135331',
+      href: 'https://www.linkedin.com/in/mateus-ribeiro-de-campos-6a135331',
+    },
+    { label: copy.social.twitter, handle: '@MateusR1Campos', href: 'https://x.com/MateusR1Campos' },
+    { label: copy.social.email, handle: 'matcamp1981@gmail.com', href: 'mailto:matcamp1981@gmail.com' },
+  ];
 
-        <div className="grid md:grid-cols-[1fr_1fr] gap-12">
+  return (
+    <div className="portfolio-page">
+      <section className="portfolio-panel">
+        <h1 className="text-[clamp(32px,5vw,48px)] font-semibold leading-[1.1]">{copy.title}</h1>
+        <p className="mt-4 max-w-[640px] leading-7 text-muted-foreground">{copy.description}</p>
+
+        <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] items-start gap-12">
           <div>
-            {status === 'success' ? (
-              <div className="rounded-lg border border-green-500 bg-green-50 dark:bg-green-950 p-6 text-center space-y-2">
-                <p className="text-green-700 dark:text-green-300 font-semibold text-lg">
-                  {copy.form.successTitle}
-                </p>
-                <p className="text-green-600 dark:text-green-400 text-sm">
-                  {copy.form.successMessage}
-                </p>
-                <Button variant="outline" className="mt-4" onClick={() => setStatus('idle')}>
-                  {copy.form.sendAnother}
-                </Button>
-              </div>
-            ) : (
-              <form className="space-y-4" onSubmit={handleSubmit} method="post">
-                <div className="space-y-2">
-                  <label htmlFor="name" className="text-sm font-medium">
-                    {copy.form.name}
-                  </label>
+            {/* Always rendered, so screen readers announce the content added to it. */}
+            <div role="status">
+              {status === 'success' ? (
+                <Alert role={undefined}>
+                  <AlertTitle>{copy.form.successTitle}</AlertTitle>
+                  <AlertDescription>
+                    <p>{copy.form.successMessage}</p>
+                    <Button variant="outline" size="lg" className="mt-4 px-5" onClick={() => setStatus('idle')}>
+                      {copy.form.sendAnother}
+                    </Button>
+                  </AlertDescription>
+                </Alert>
+              ) : null}
+            </div>
+
+            {status !== 'success' ? (
+              <form className="flex flex-col gap-4" onSubmit={handleSubmit} method="post">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="name">{copy.form.name}</Label>
                   <Input
                     id="name"
                     name="name"
+                    autoComplete="name"
+                    className="h-11 text-base sm:text-sm"
                     placeholder={copy.form.namePlaceholder}
                     value={form.name}
                     onChange={handleChange}
@@ -98,27 +111,26 @@ export function ContactContent({ copy }: { copy: ContactCopy }) {
                     maxLength={100}
                   />
                 </div>
-                <div className="space-y-2">
-                  <label htmlFor="email" className="text-sm font-medium">
-                    {copy.form.email}
-                  </label>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="email">{copy.form.email}</Label>
                   <Input
                     id="email"
                     name="email"
                     type="email"
+                    autoComplete="email"
+                    className="h-11 text-base sm:text-sm"
                     placeholder={copy.form.emailPlaceholder}
                     value={form.email}
                     onChange={handleChange}
                     required
                   />
                 </div>
-                <div className="space-y-2">
-                  <label htmlFor="message" className="text-sm font-medium">
-                    {copy.form.message}
-                  </label>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="message">{copy.form.message}</Label>
                   <Textarea
                     id="message"
                     name="message"
+                    className="min-h-[160px] text-base sm:text-sm"
                     placeholder={copy.form.messagePlaceholder}
                     value={form.message}
                     onChange={handleChange}
@@ -128,41 +140,42 @@ export function ContactContent({ copy }: { copy: ContactCopy }) {
                   />
                 </div>
 
-                {status === 'error' && (
-                  <p className="text-sm text-red-600 dark:text-red-400">{errorMsg}</p>
-                )}
+                {/* Default variant on purpose: the destructive one has low contrast in the dark theme. */}
+                {status === 'error' ? (
+                  <Alert>
+                    <AlertDescription>{errorMsg}</AlertDescription>
+                  </Alert>
+                ) : null}
 
-                <Button className="w-full" type="submit" disabled={status === 'loading'}>
+                <Button size="lg" className="w-full" type="submit" disabled={status === 'loading'}>
                   {status === 'loading' ? copy.form.sending : copy.form.send}
                 </Button>
               </form>
-            )}
+            ) : null}
           </div>
 
-          <div className="space-y-8">
-            <div>
-              <h2 className="text-xl font-semibold mb-4">{copy.social.title}</h2>
-              <div className="flex gap-4">
-                <Button asChild variant="outline" size="icon">
-                  <Link href="https://github.com/mateusribeirocampos" target="_blank" rel="noopener noreferrer" aria-label={copy.social.github}>
-                    <FaGithub className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" size="icon">
-                  <Link href="https://www.linkedin.com/in/mateus-ribeiro-de-campos-6a135331/" target="_blank" rel="noopener noreferrer" aria-label={copy.social.linkedin}>
-                    <FaLinkedin className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" size="icon">
-                  <Link href="https://x.com/MateusR1Campos" target="_blank" rel="noopener noreferrer" aria-label={copy.social.twitter}>
-                    <FaXTwitter className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </Button>
-              </div>
-            </div>
+          <div>
+            <h2 className="mb-4 text-xl font-semibold">{copy.social.title}</h2>
+            <ul>
+              {channels.map((channel) => (
+                <li key={channel.href} className="border-t">
+                  <a
+                    href={channel.href}
+                    target={channel.href.startsWith('mailto:') ? undefined : '_blank'}
+                    rel={channel.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+                    className="group flex min-h-[52px] flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2"
+                  >
+                    <span className="text-sm font-semibold">{channel.label}</span>
+                    <span className="font-mono text-xs text-muted-foreground underline-offset-4 [overflow-wrap:anywhere] group-hover:underline">
+                      {channel.handle}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
