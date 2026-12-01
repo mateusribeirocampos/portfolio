@@ -92,15 +92,16 @@
           "href": "https://www.cvnoalvo.com.br"
         },
         {
+          "title": "Defensivo Certo",
+          "description": "Public search for registered crop protection products, using AGROFIT data obtained through the Embrapa AgroAPI. Independent, informational service.",
+          "stack": "Java 21, Spring Boot, Spring Security, PostgreSQL, Next.js, Docker",
+          "href": "https://defensivocerto.com.br"
+        },
+        {
           "title": "DSCommerce",
           "description": "E-commerce REST API with products, categories, users, orders, OAuth2/JWT authentication, role-based authorization, JPA/Hibernate data modeling, and Swagger/OpenAPI documentation.",
           "stack": "Java 21, Spring Boot, Spring Security, OAuth2, PostgreSQL",
           "href": "https://github.com/mateusribeirocampos/project-spring-boot-dscommerce"
-        },
-        {
-          "title": "SYSMP",
-          "description": "Full-stack deadline management system with JWT authentication, an admin dashboard, PostgreSQL, and real-time communication.",
-          "stack": "Node.js, Express, React, TypeScript, WebSocket, PostgreSQL"
         }
       ]
     },

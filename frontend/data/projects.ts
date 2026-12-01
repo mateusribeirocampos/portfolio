@@ -44,7 +44,7 @@ export const projects: Project[] = [
       en: 'E-commerce REST API with products, categories, users, orders, OAuth2/JWT authentication, role-based authorization, JPA/Hibernate persistence, and OpenAPI documentation.',
       'pt-BR': 'API REST de e-commerce com produtos, categorias, usuários, pedidos, autenticação OAuth2/JWT, autorização por perfis, persistência JPA/Hibernate e documentação OpenAPI.',
     },
-    image: '/images/projects/dscommerce.png',
+    image: '/images/projects/dscommerce-api.png',
     tags: ['Java 21', 'Spring Boot 3', 'Spring Security', 'OAuth2', 'JWT', 'PostgreSQL', 'JPA', 'Docker'],
     architecture: ['REST API', 'Spring Security', 'Service layer', 'JPA / Hibernate', 'PostgreSQL'],
     evidence: [
@@ -71,9 +71,9 @@ export const projects: Project[] = [
       },
     ],
     featured: true,
-    featuredOrder: 2,
+    featuredOrder: 3,
     github: 'https://github.com/mateusribeirocampos/project-spring-boot-dscommerce',
-    demo: 'https://project-spring-boot-dscommerce.onrender.com',
+    demo: 'https://dscommerce-frontend.vercel.app/catalogo',
   },
   {
     slug: 'cvnoalvo',
@@ -125,6 +125,55 @@ export const projects: Project[] = [
     demo: 'https://www.cvnoalvo.com.br',
   },
   {
+    slug: 'defensivo-certo',
+    title: 'Defensivo Certo',
+    kind: {
+      en: 'Agricultural data platform',
+      'pt-BR': 'Plataforma de dados agrícolas',
+    },
+    status: {
+      en: 'Live',
+      'pt-BR': 'Online',
+    },
+    summary: {
+      en: 'Public search for registered crop protection products by crop, pest, product or active ingredient, showing the data source and update date.',
+      'pt-BR': 'Consulta pública de defensivos agrícolas registrados por cultura, praga, produto ou ingrediente ativo, com a fonte e a data de atualização visíveis.',
+    },
+    description: {
+      en: 'Web platform for searching registered crop protection products using AGROFIT data from the Brazilian Ministry of Agriculture, obtained through the Embrapa AgroAPI. An independent, informational service with a Java/Spring Boot backend, PostgreSQL and a Next.js frontend.',
+      'pt-BR': 'Plataforma web para consultar defensivos agrícolas registrados, com dados do AGROFIT, do Ministério da Agricultura e Pecuária, obtidos pela Embrapa AgroAPI. É um serviço independente e informativo, com backend Java/Spring Boot, PostgreSQL e frontend Next.js.',
+    },
+    image: '/images/projects/defensivocerto.png',
+    tags: ['Java 21', 'Spring Boot', 'Spring Security', 'PostgreSQL', 'Next.js', 'Docker'],
+    architecture: ['Next.js', 'Java 21 API', 'PostgreSQL', 'Embrapa AgroAPI (AGROFIT)'],
+    evidence: [
+      {
+        label: { en: 'Data', 'pt-BR': 'Dados' },
+        value: {
+          en: 'AGROFIT catalog synchronized weekly through the Embrapa AgroAPI.',
+          'pt-BR': 'Catálogo do AGROFIT sincronizado semanalmente pela Embrapa AgroAPI.',
+        },
+      },
+      {
+        label: { en: 'Backend', 'pt-BR': 'Backend' },
+        value: {
+          en: 'Modular monolith in Java and Spring Boot, organized by business capability.',
+          'pt-BR': 'Monólito modular em Java e Spring Boot, organizado por capacidade de negócio.',
+        },
+      },
+      {
+        label: { en: 'Quality', 'pt-BR': 'Qualidade' },
+        value: {
+          en: 'Automated backend and frontend tests, with a real PostgreSQL in integration tests.',
+          'pt-BR': 'Testes automatizados no backend e no frontend, com PostgreSQL real nos testes de integração.',
+        },
+      },
+    ],
+    featured: true,
+    featuredOrder: 2,
+    demo: 'https://defensivocerto.com.br',
+  },
+  {
     slug: 'sysmp',
     title: 'SYSMP',
     kind: {
@@ -132,8 +181,8 @@ export const projects: Project[] = [
       'pt-BR': 'Sistema full stack',
     },
     status: {
-      en: 'Private product',
-      'pt-BR': 'Produto privado',
+      en: 'Public repository',
+      'pt-BR': 'Repositório público',
     },
     summary: {
       en: 'Tracks deadlines from an admin dashboard, with real-time updates.',
@@ -169,8 +218,7 @@ export const projects: Project[] = [
         },
       },
     ],
-    featured: true,
-    featuredOrder: 3,
+    github: 'https://github.com/mateusribeirocampos/sysmp',
   },
   {
     slug: 'dragenda',
@@ -221,30 +269,5 @@ export const projects: Project[] = [
     tags: ['React.js', 'TypeScript', 'Tailwind CSS', 'Vite'],
     github: 'https://github.com/mateusribeirocampos/santarita',
     demo: 'https://igrejasantaritaourofino.vercel.app/',
-  },
-  {
-    slug: 'dio-machine-learning',
-    title: 'DIO - Machine Learning',
-    kind: {
-      en: 'Applied studies',
-      'pt-BR': 'Estudos aplicados',
-    },
-    status: {
-      en: 'Study repository',
-      'pt-BR': 'Repositório de estudos',
-    },
-    summary: {
-      en: "My study notebooks from DIO's Machine Learning Practitioner Bootcamp.",
-      'pt-BR': 'Meus notebooks de estudo do bootcamp Machine Learning Practitioner, da DIO.',
-    },
-    description: {
-      en: 'Study repository from the DIO Machine Learning Practitioner Bootcamp, with Python notebooks for facial recognition, image recommendation, and virtual assistant experiments.',
-      'pt-BR': 'Repositório de estudos do bootcamp DIO Machine Learning Practitioner, com notebooks em Python para reconhecimento facial, recomendação por imagens e experimentos com assistentes virtuais.',
-    },
-    image: '/images/projects/diollm.gif',
-    secondImage: '/images/projects/diollm1.png',
-    tags: ['Jupyter Notebook', 'Python', 'Keras', 'R', 'Machine Learning', 'Deep Learning'],
-    github: 'https://github.com/mateusribeirocampos/diollm',
-    demo: 'https://colab.research.google.com/github/mateusribeirocampos/diollm/blob/main/Notebooks/Project_Draft/Sistema_de_recomenda%C3%A7%C3%A3o_por_imagens_.ipynb',
   },
 ];
