@@ -100,8 +100,7 @@
         {
           "title": "SYSMP",
           "description": "Sistema full-stack para gestão de prazos com autenticação JWT, painel administrativo, PostgreSQL e comunicação em tempo real.",
-          "stack": "Node.js, Express, React, TypeScript, WebSocket, PostgreSQL",
-          "href": "https://github.com/mateusribeirocampos"
+          "stack": "Node.js, Express, React, TypeScript, WebSocket, PostgreSQL"
         }
       ]
     },

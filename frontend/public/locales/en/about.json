@@ -100,8 +100,7 @@
         {
           "title": "SYSMP",
           "description": "Full-stack deadline management system with JWT authentication, an admin dashboard, PostgreSQL, and real-time communication.",
-          "stack": "Node.js, Express, React, TypeScript, WebSocket, PostgreSQL",
-          "href": "https://github.com/mateusribeirocampos"
+          "stack": "Node.js, Express, React, TypeScript, WebSocket, PostgreSQL"
         }
       ]
     },

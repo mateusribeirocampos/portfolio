@@ -11,6 +11,7 @@ export interface Project {
   title: string;
   kind: LocalizedProjectText;
   status: LocalizedProjectText;
+  summary: LocalizedProjectText;
   description: LocalizedProjectText;
   image: string;
   secondImage?: string;
@@ -34,6 +35,10 @@ export const projects: Project[] = [
     status: {
       en: 'Public deployment',
       'pt-BR': 'Deploy público',
+    },
+    summary: {
+      en: 'REST API for an online store. Sign-in uses OAuth2/JWT, and each role has its own permissions.',
+      'pt-BR': 'API REST de uma loja online. O login usa OAuth2/JWT, e cada perfil tem suas permissões.',
     },
     description: {
       en: 'E-commerce REST API with products, categories, users, orders, OAuth2/JWT authentication, role-based authorization, JPA/Hibernate persistence, and OpenAPI documentation.',
@@ -81,6 +86,10 @@ export const projects: Project[] = [
       en: 'Live',
       'pt-BR': 'Online',
     },
+    summary: {
+      en: 'Tailors a resume to each job opening and checks how well they match, with applicant tracking systems (ATS) in mind.',
+      'pt-BR': 'Ajusta o currículo para cada vaga e mostra o quanto os dois combinam, já pensando nos sistemas de triagem (ATS).',
+    },
     description: {
       en: 'Web application for adapting resumes to specific job openings, with compatibility analysis, ATS-focused artifact generation, Java/Spring backend, PostgreSQL, and JWT authentication.',
       'pt-BR': 'Aplicação web para adaptar currículos a vagas específicas, com análise de compatibilidade, geração de artefatos otimizados para ATS, backend Java/Spring, PostgreSQL e autenticação JWT.',
@@ -126,6 +135,10 @@ export const projects: Project[] = [
       en: 'Private product',
       'pt-BR': 'Produto privado',
     },
+    summary: {
+      en: 'Tracks deadlines from an admin dashboard, with real-time updates.',
+      'pt-BR': 'Acompanha prazos em um painel administrativo, com atualizações em tempo real.',
+    },
     description: {
       en: 'Full-stack deadline management system with JWT authentication, an admin dashboard, PostgreSQL, and real-time communication for operational follow-up.',
       'pt-BR': 'Sistema full-stack para gestão de prazos com autenticação JWT, painel administrativo, PostgreSQL e comunicação em tempo real para acompanhamento operacional.',
@@ -158,7 +171,6 @@ export const projects: Project[] = [
     ],
     featured: true,
     featuredOrder: 3,
-    github: 'https://github.com/mateusribeirocampos',
   },
   {
     slug: 'dragenda',
@@ -170,6 +182,10 @@ export const projects: Project[] = [
     status: {
       en: 'Public demo',
       'pt-BR': 'Demo pública',
+    },
+    summary: {
+      en: 'A scheduling app for healthcare appointments.',
+      'pt-BR': 'Aplicação para marcar horários na área da saúde.',
     },
     description: {
       en: 'Healthcare scheduling application with a React frontend, Node.js/Express backend, SQLite persistence, and separate frontend/backend deployments on Vercel and Render.',
@@ -192,6 +208,10 @@ export const projects: Project[] = [
       en: 'Live',
       'pt-BR': 'Online',
     },
+    summary: {
+      en: 'Website for Santa Rita Church, made to work well on both phone and desktop.',
+      'pt-BR': 'Site da Igreja Santa Rita, feito para funcionar bem no celular e no computador.',
+    },
     description: {
       en: 'Responsive institutional website for Santa Rita Church, built with React, TypeScript, Vite, and Tailwind CSS for clear content organization and mobile access.',
       'pt-BR': 'Site institucional responsivo para a Igreja Santa Rita, construído com React, TypeScript, Vite e Tailwind CSS para organizar informações e facilitar o acesso mobile.',
@@ -212,6 +232,10 @@ export const projects: Project[] = [
     status: {
       en: 'Study repository',
       'pt-BR': 'Repositório de estudos',
+    },
+    summary: {
+      en: "My study notebooks from DIO's Machine Learning Practitioner Bootcamp.",
+      'pt-BR': 'Meus notebooks de estudo do bootcamp Machine Learning Practitioner, da DIO.',
     },
     description: {
       en: 'Study repository from the DIO Machine Learning Practitioner Bootcamp, with Python notebooks for facial recognition, image recommendation, and virtual assistant experiments.',
