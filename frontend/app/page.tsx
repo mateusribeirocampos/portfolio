@@ -28,11 +28,15 @@ export default function Home() {
     <div className="portfolio-page">
       <section className="portfolio-panel">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Fixed height so the decoding animation never shifts the layout. */}
+          {/* The invisible final text sets the size, also in the server HTML;
+              the animation runs on top of it and can never move the page. */}
           <p className="flex min-h-[40px] items-center font-mono text-[13px] leading-5">
             <span className="sr-only">{eyebrow}</span>
-            <span aria-hidden="true">
-              <DecoderText text={eyebrow} />
+            <span aria-hidden="true" className="relative block">
+              <span className="invisible">{eyebrow}</span>
+              <span className="absolute inset-0 overflow-hidden">
+                <DecoderText text={eyebrow} />
+              </span>
             </span>
           </p>
           <p className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
