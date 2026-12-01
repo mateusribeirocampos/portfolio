@@ -141,6 +141,30 @@
   .portfolio-rule {
     @apply border-border/80;
   }
+
+  /* Page column: up to 1024px of content with 16px side margins. */
+  .portfolio-page {
+    @apply mx-auto flex w-full max-w-[1056px] flex-col px-4;
+    gap: clamp(24px, 4vw, 48px);
+    padding-block: clamp(16px, 4vw, 48px);
+  }
+
+  /* Wide screens: panels, spacing and text grow together. Tune this one value. */
+  @media (min-width: 1280px) {
+    .portfolio-page {
+      zoom: 1.15;
+    }
+  }
+
+  .portfolio-panel {
+    @apply rounded-md border bg-background;
+    padding: clamp(20px, 5vw, 48px);
+  }
+
+  .portfolio-title {
+    @apply font-semibold leading-tight;
+    font-size: clamp(24px, 3.4vw, 30px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

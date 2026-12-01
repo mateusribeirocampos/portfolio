@@ -1,8 +1,7 @@
-import type { BlogPost } from '@/data/blog';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Calendar, Clock, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
+
+import type { BlogPost } from '@/data/blog';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { getBlogCardMediaState } from '@/lib/blog-card-media';
 
 interface BlogCopy {
@@ -33,6 +32,23 @@ function formatPostDate(date: string, locale: string) {
   }).format(new Date(`${date}T00:00:00`));
 }
 
+/** Remote covers use a plain <img>; local ones go through next/image. */
+function PostCover({ image }: { image: string }) {
+  const mediaState = getBlogCardMediaState(image);
+
+  return (
+    <div className="relative aspect-[16/10] w-full self-start overflow-hidden rounded-md bg-muted sm:w-[200px] sm:flex-none">
+      {mediaState === 'local' ? (
+        <Image src={image} alt="" fill sizes="(max-width: 640px) 100vw, 230px" className="object-cover" />
+      ) : null}
+      {mediaState === 'remote' ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+      ) : null}
+    </div>
+  );
+}
+
 export function BlogContent({
   copy,
   locale,
@@ -41,92 +57,48 @@ export function BlogContent({
   fallbackReason = null,
 }: BlogContentProps) {
   return (
-    <div className="container mx-auto px-[15px] py-12">
-      <div className="max-w-4xl mx-auto">
-        <div className="flex flex-col gap-4 mb-12">
-          <h1 className="text-3xl font-bold">{copy.title}</h1>
-          <p className="text-muted-foreground">
-            {copy.description}
-          </p>
-          {isFallback ? (
-            <div className="rounded-lg border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+    <div className="portfolio-page">
+      <section className="portfolio-panel">
+        <h1 className="text-[clamp(32px,5vw,48px)] font-semibold leading-[1.1]">{copy.title}</h1>
+        <p className="mt-4 max-w-[640px] leading-7 text-muted-foreground">{copy.description}</p>
+
+        {isFallback ? (
+          <Alert role="status" className="mt-6">
+            <AlertDescription>
               {fallbackReason === 'remote_request_failed'
                 ? copy.fallbackRemoteFailed
                 : copy.fallbackNoLocalizedRemotePosts}
-            </div>
-          ) : null}
-        </div>
+            </AlertDescription>
+          </Alert>
+        ) : null}
 
-        <div className="grid auto-rows-fr gap-6">
-          {posts.map((post) => {
-            const mediaState = getBlogCardMediaState(post.image);
-
-            return (
-              <Card key={post.id} className="h-full overflow-hidden md:min-h-[300px]">
-                <div className="grid md:grid-cols-[2fr_3fr] md:h-full">
-                  <div className="relative aspect-video md:aspect-auto md:h-full overflow-hidden">
-                    {mediaState === 'local' ? (
-                      <Image
-                        src={post.image}
-                        alt={post.title}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 40vw"
-                        className="object-cover"
-                        loading="lazy"
-                      />
-                    ) : null}
-                    {mediaState === 'remote' ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={post.image}
-                        alt={post.title}
-                        className="absolute inset-0 h-full w-full object-cover"
-                        loading="lazy"
-                      />
-                    ) : null}
-                    {mediaState === 'none' ? (
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-[linear-gradient(135deg,rgba(15,23,42,0.06),rgba(15,23,42,0.14))]"
-                      />
-                    ) : null}
-                  </div>
-                  <div className="flex flex-col">
-                    <CardHeader>
-                      <div className="flex items-center gap-4 text-sm text-muted-foreground mb-2">
-                        <time className="flex items-center gap-1" dateTime={post.date}>
-                          <Calendar className="h-4 w-4" />
-                          {formatPostDate(post.date, locale)}
-                        </time>
-                        {post.readTime ? (
-                          <span className="flex items-center gap-1">
-                            <Clock className="h-4 w-4" />
-                            {post.readTime}
-                          </span>
-                        ) : null}
-                      </div>
-                      <h2 className="text-2xl font-semibold leading-none tracking-tight">{post.title}</h2>
-                      <CardDescription>{post.description}</CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex-grow" />
-                    <CardFooter>
-                      <Button variant="outline" asChild>
-                        <a
-                          href={post.url}
-                          target={isExternalUrl(post.url) ? '_blank' : undefined}
-                          rel={isExternalUrl(post.url) ? 'noreferrer' : undefined}
-                        >
-                          {copy.readMore} <ArrowRight className="ml-2 h-4 w-4" />
-                        </a>
-                      </Button>
-                    </CardFooter>
-                  </div>
-                </div>
-              </Card>
-            );
-          })}
+        <div className="mt-6">
+          {posts.map((post) => (
+            <article key={post.id} className="flex flex-col gap-4 border-t py-6 sm:flex-row sm:gap-6">
+              <PostCover image={post.image} />
+              <div className="min-w-0 flex-1">
+                <time dateTime={post.date} className="font-mono text-xs text-muted-foreground">
+                  {formatPostDate(post.date, locale)}
+                </time>
+                <h2 className="mt-2 text-xl font-semibold leading-7">{post.title}</h2>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{post.description}</p>
+                <a
+                  href={post.url}
+                  target={isExternalUrl(post.url) ? '_blank' : undefined}
+                  rel={isExternalUrl(post.url) ? 'noreferrer' : undefined}
+                  className="mt-1 inline-flex min-h-[44px] items-center text-sm font-medium underline underline-offset-4"
+                >
+                  {copy.readMore}
+                  <span className="sr-only">: {post.title}</span>
+                  <span aria-hidden="true" className="ml-1">
+                    →
+                  </span>
+                </a>
+              </div>
+            </article>
+          ))}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

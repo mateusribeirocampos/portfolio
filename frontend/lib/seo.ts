@@ -86,7 +86,7 @@ export function buildPersonJsonLd() {
     knowsAbout: ['Java', 'Spring Boot', 'Node.js', 'NestJS', 'React', 'Next.js', 'PostgreSQL', 'TypeScript'],
     sameAs: [
       'https://github.com/mateusribeirocampos',
-      'https://www.linkedin.com/in/mateus-ribeiro-de-campos-6a135331/',
+      'https://www.linkedin.com/in/mateus-ribeiro-de-campos-6a135331',
     ],
   };
 }

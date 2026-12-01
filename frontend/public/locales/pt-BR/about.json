@@ -194,6 +194,10 @@
       ]
     },
     "resumeFile": "/resume-pt-br-port.pdf",
+    "viewProjects": "Ver projetos",
+    "moreAbout": "Mais sobre mim",
+    "viewActivities": "Ver o que eu fazia",
+    "viewAllCertifications": "Ver todas as {n} certificações",
     "downloadResume": "Baixar Currículo"
   }
 }
