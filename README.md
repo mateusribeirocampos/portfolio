@@ -61,12 +61,13 @@ My scientific background strengthened my analytical thinking and problem-solving
 | Framework | Next.js 15.5 (App Router, SSR) + React 18.2 |
 | Language | TypeScript 5.8 |
 | Styling | Tailwind CSS 3.3, shadcn/ui, Radix UI |
-| Animations | Framer Motion, custom matrix rain, decoder text |
+| Animations | Framer Motion, canvas matrix rain, decoder text, canvas stink-bug swarm (Home only) |
 | Forms | React Hook Form + Zod validation |
 | i18n | next-i18next, react-i18next (EN / PT-BR) |
 | Theme | next-themes (dark/light mode) |
 | Charts | Recharts |
 | Tracking | Custom page-view analytics client |
+| Tests | Node.js built-in test runner (`npm test`) |
 
 ### Backend
 
@@ -86,6 +87,7 @@ My scientific background strengthened my analytical thinking and problem-solving
 | Category | Technology |
 |---|---|
 | Frontend Hosting | Vercel |
+| Domain | `mateusrcampos.com.br` (DNS at Registro.br, pointing to Vercel; `www` redirects to the apex) |
 | Backend Hosting | Render |
 | Database | Supabase (PostgreSQL) |
 | CI / Keep-Alive | GitHub Actions |
@@ -101,19 +103,27 @@ My scientific background strengthened my analytical thinking and problem-solving
 portfolio/
 ├── frontend/                    # Next.js 15 Application
 │   ├── app/
-│   │   ├── page.tsx             # Home (with matrix rain, decoder animations)
+│   │   ├── page.tsx             # Home (eyebrow decoder, proven work, process, bug swarm)
 │   │   ├── about/               # Professional background & skills
-│   │   ├── blog/                # Technical blog (MDX-ready)
+│   │   ├── blog/                # Articles from the agro2code-blog feed
 │   │   ├── contact/             # Contact form with backend integration
-│   │   ├── projects/            # Featured project showcase
+│   │   ├── projects/            # Project cards (summary + technical details)
+│   │   ├── portfolio.md/        # Machine-readable portfolio (Markdown)
+│   │   ├── llms.txt/            # Index for LLMs
+│   │   ├── pt-BR/               # Indexable Portuguese variants of every page
 │   │   └── admin/               # Protected admin area
 │   │       ├── login/           # JWT login page
 │   │       └── dashboard/       # Analytics + contacts management
 │   ├── components/
-│   │   ├── ui/                  # 40+ shadcn/ui components
+│   │   ├── ui/                  # shadcn/ui components (only a subset is used)
 │   │   ├── decoderText/         # Custom text animation
-│   │   ├── matrixRain.tsx       # Canvas matrix background
+│   │   ├── matrixRain.tsx       # Canvas matrix background (still frame with reduced motion)
+│   │   ├── bugSwarm.tsx         # Stink bugs that follow the mouse on the Home page
+│   │   ├── projectCard.tsx      # Two-layer project card
 │   │   └── page-tracker.tsx     # Client-side page view tracking
+│   ├── data/                    # Projects and local blog fallback
+│   ├── lib/                     # SEO, locale paths, contact submit, bug swarm rules
+│   ├── test/                    # node:test suites
 │   ├── public/locales/
 │   │   ├── en/                  # English translation files
 │   │   └── pt-BR/               # Brazilian Portuguese translation files
@@ -174,6 +184,26 @@ portfolio/
 - Remote blog images continue using plain `<img>` for now, keeping the current compatibility model and avoiding a broader image-pipeline change in production.
 - When a blog card has no image, the UI renders a neutral placeholder block instead of emitting an empty `src`.
 - Any future move away from this strategy should be done behind tests and without changing the article-reference contract.
+
+### Design and Accessibility
+
+- Panel-based layout: content column up to 1024px (15% larger on screens from 1280px), the matrix background kept behind it
+- Details open on demand with native `<details>` (project technical details, longer bio, activities, extra certifications), closed by default
+- `prefers-reduced-motion` is respected everywhere: the matrix background becomes a still frame, the logo and decoded text stop, and the bug swarm does not run
+- Keyboard support with visible focus, a language menu built on Radix `DropdownMenu`, and touch targets of at least 44px
+- Text contrast of at least 4.5:1 in both themes
+- The animated eyebrow reserves its final text size, so the layout never shifts while it decodes
+
+### Home Bug Swarm
+
+- Seven stink bugs (a nod to the agronomy background) appear on the Home page only, with a mouse and without reduced motion
+- They wander, follow the cursor, and one stops when the cursor is on it so it can be clicked; clicking squashes it without blocking the click on the page
+- The swarm leaves after 20 seconds; a small keyboard-accessible button hides it or brings a new one, and the choice is remembered in `localStorage`
+
+### Machine-Readable Portfolio
+
+- `/portfolio.md` and `/llms.txt` serve the portfolio content for LLMs and tools, in English and Portuguese (`?lang=pt-BR`)
+- A floating button opens the same content inside the site
 
 ### Admin Dashboard
 
@@ -268,6 +298,17 @@ npm run dev        # http://localhost:3000
 The MRC favicon uses Next.js's `app/favicon.ico`, `app/icon.png` and
 `app/apple-icon.png` conventions. Source artwork and export instructions are in
 [frontend/assets/brand/README.md](frontend/assets/brand/README.md).
+
+### Environment Variables
+
+| Variable | Where | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | Frontend | Base URL of the backend API |
+| `NEXT_PUBLIC_SITE_URL` | Frontend (production) | Public site address used for canonical and `hreflang` URLs; `https://mateusrcampos.com.br` |
+| `CORS_ORIGINS` | Backend | Allowed origins, comma separated, **without spaces**: `https://mateusrcampos.com.br,https://www.mateusrcampos.com.br` |
+| `FRONTEND_URL` | Backend | Where the resume PDFs are fetched from; `https://mateusrcampos.com.br` |
+
+`NEXT_PUBLIC_*` values are embedded in the bundle at build time, so changing them requires a new deploy.
 
 ### Backend
 
@@ -388,27 +429,24 @@ cd backend && npm run build && npm run start:prod
 
 ---
 
-## Featured Projects
+## Projects
 
-### [DSCommerce](https://project-spring-boot-dscommerce.onrender.com) — Spring Boot E-commerce REST API
+The site presents three featured projects and three other works. The data lives in `frontend/data/projects.ts`, with English and Portuguese text for each.
 
-Production-grade e-commerce REST API with OAuth2 + JWT authentication, role-based authorization (ADMIN/CLIENT), 20+ endpoints, and 8 JPA entities. Deployed on Render with PostgreSQL.
-`Java 21` `Spring Boot 3` `Spring Security` `OAuth2` `JWT` `PostgreSQL` `Spring Data JPA` `Maven` `Docker`
+### Featured
 
-### [Dragenda](https://dragenda.vercel.app) — Digital Healthcare Platform
+- **[CVnoAlvo](https://www.cvnoalvo.com.br)** — Adapts a resume to each job opening, checks how well they match and produces a version built for applicant tracking systems (ATS). Private product, live in production. [Technical showcase](https://github.com/mateusribeirocampos/cvnoalvo-showcase) with architecture, decisions and code samples.
+  `Java 21` `Spring Boot` `Spring Security` `JWT` `PostgreSQL` `Docker` `Next.js`
+- **[Defensivo Certo](https://defensivocerto.com.br)** — Public search for registered crop protection products by crop, pest, product or active ingredient, showing the data source and update date. Uses AGROFIT data (Brazilian Ministry of Agriculture) through the Embrapa AgroAPI; an independent, informational service. Private repository, live. [Technical showcase](https://github.com/mateusribeirocampos/defensivo-certo-showcase) with architecture, decisions and code samples.
+  `Java 21` `Spring Boot` `Spring Security` `PostgreSQL` `Next.js` `Docker`
+- **[DSCommerce](https://github.com/mateusribeirocampos/project-spring-boot-dscommerce)** ([demo](https://dscommerce-frontend.vercel.app/catalogo)) — REST API for an online store with OAuth2/JWT sign-in and role-based permissions. Public repository.
+  `Java 21` `Spring Boot 3` `Spring Security` `OAuth2` `JWT` `PostgreSQL` `JPA` `Docker`
 
-React Native mobile app + React.js web dashboard for healthcare delivery.
-`React Native` `React.js` `Node.js` `Express` `SQLite` `Bootstrap`
+### Other work
 
-### [Santa Rita Church Website](https://igrejasantaritaourofino.vercel.app/)
-
-Production church website with responsive design and modern UI.
-`React.js` `TypeScript` `Tailwind CSS` `Vite`
-
-### [DIO — Image Recommendation System](https://github.com/mateusribeirocampos/diollm)
-
-ML-based image similarity and recommendation system.
-`Python` `Jupyter Notebook` `Machine Learning` `Deep Learning`
+- **[SYSMP](https://github.com/mateusribeirocampos/sysmp)** — Tracks deadlines from an admin dashboard, with real-time updates. `Node.js` `Express` `React` `TypeScript` `WebSocket` `PostgreSQL`
+- **[Dragenda](https://dragenda.vercel.app)** — A scheduling app for healthcare appointments. `React` `React Native` `Node.js` `SQLite`
+- **[Santa Rita Church Website](https://igrejasantaritaourofino.vercel.app/)** — Responsive website for Santa Rita Church. `React.js` `TypeScript` `Tailwind CSS` `Vite`
 
 ---
 
@@ -422,6 +460,7 @@ ML-based image similarity and recommendation system.
 | `npm run build` | Production build + sitemap |
 | `npm start` | Start production server |
 | `npm run lint` | Run ESLint |
+| `npm test` | Run the node:test suites |
 
 ### Backend
 
@@ -448,6 +487,6 @@ ML-based image similarity and recommendation system.
 
 [mateusrcampos.com.br](https://mateusrcampos.com.br/) · [GitHub](https://github.com/mateusribeirocampos) · [LinkedIn](https://www.linkedin.com/in/mateus-ribeiro-de-campos-6a135331)
 
-*Last updated: July 2026*
+*Last updated: December 2026*
 
 </div>
