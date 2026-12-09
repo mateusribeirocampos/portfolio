@@ -16,6 +16,7 @@ const labels = {
     evidence: 'Engineering evidence',
     technologies: 'Technologies',
     source: 'Source code',
+    showcase: 'Technical showcase (architecture, decisions and code samples)',
     demo: 'Live product',
     period: 'Period',
     organization: 'Organization',
@@ -37,6 +38,7 @@ const labels = {
     evidence: 'Evidências técnicas',
     technologies: 'Tecnologias',
     source: 'Código-fonte',
+    showcase: 'Vitrine técnica (arquitetura, decisões e trechos de código)',
     demo: 'Produto online',
     period: 'Período',
     organization: 'Organização',
@@ -89,6 +91,10 @@ function projectMarkdown(project, locale, copy) {
 
   if (project.demo) {
     lines.push('- [' + copy.demo + '](' + project.demo + ')');
+  }
+
+  if (project.showcase) {
+    lines.push('- [' + copy.showcase + '](' + project.showcase + ')');
   }
 
   return lines.join('\n');
