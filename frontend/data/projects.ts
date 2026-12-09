@@ -21,6 +21,8 @@ export interface Project {
   featured?: boolean;
   featuredOrder?: number;
   github?: string;
+  /** Public repository with architecture, decisions and code samples of a private product. */
+  showcase?: string;
   demo?: string;
 }
 
@@ -123,6 +125,7 @@ export const projects: Project[] = [
     featured: true,
     featuredOrder: 1,
     demo: 'https://www.cvnoalvo.com.br',
+    showcase: 'https://github.com/mateusribeirocampos/cvnoalvo-showcase',
   },
   {
     slug: 'defensivo-certo',
@@ -172,6 +175,7 @@ export const projects: Project[] = [
     featured: true,
     featuredOrder: 2,
     demo: 'https://defensivocerto.com.br',
+    showcase: 'https://github.com/mateusribeirocampos/defensivo-certo-showcase',
   },
   {
     slug: 'sysmp',

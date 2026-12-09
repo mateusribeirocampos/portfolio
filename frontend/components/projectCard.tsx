@@ -8,6 +8,7 @@ export interface ProjectCardLabels {
   architectureLabel: string;
   technicalDetails: string;
   sourceCode: string;
+  showcase: string;
   liveDemo: string;
 }
 
@@ -48,7 +49,7 @@ export function ProjectCard({
         ))}
       </ul>
 
-      {project.demo || project.github ? (
+      {project.demo || project.github || project.showcase ? (
         <div className="mt-5 flex flex-wrap gap-3">
           {project.demo ? (
             <Button asChild size="lg" className="px-5">
@@ -62,6 +63,14 @@ export function ProjectCard({
             <Button asChild variant="outline" size="lg" className="px-5">
               <Link href={project.github} target="_blank" rel="noopener noreferrer">
                 {labels.sourceCode}
+                <span className="sr-only">: {project.title}</span>
+              </Link>
+            </Button>
+          ) : null}
+          {project.showcase ? (
+            <Button asChild variant="outline" size="lg" className="px-5">
+              <Link href={project.showcase} target="_blank" rel="noopener noreferrer">
+                {labels.showcase}
                 <span className="sr-only">: {project.title}</span>
               </Link>
             </Button>

@@ -77,3 +77,9 @@ test('the About page selected projects match the highlights in both languages', 
     );
   }
 });
+
+test('private products link to their public showcase repository', () => {
+  for (const slug of ['cvnoalvo', 'defensivo-certo']) {
+    assert.equal(bySlug[slug].showcase, `https://github.com/mateusribeirocampos/${slug}-showcase`);
+  }
+});
