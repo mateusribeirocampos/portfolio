@@ -79,7 +79,9 @@
   },
   "overrides": {
     "lodash": "^4.17.21",
-    "multer": "^2.2.0"
+    "multer": "^2.2.0",
+    "effect": "^3.22.1",
+    "deepmerge-ts": "^8.0.2"
   },
   "jest": {
     "moduleFileExtensions": [
