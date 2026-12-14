@@ -56,7 +56,7 @@
     "i18next-resources-to-backend": "^1.2.1",
     "input-otp": "^1.2.4",
     "lucide-react": "^0.446.0",
-    "next": "15.5.11",
+    "next": "15.5.29",
     "next-i18next": "^15.4.2",
     "next-sitemap": "^4.2.3",
     "next-themes": "^0.3.0",
@@ -78,15 +78,15 @@
     "three": "^0.175.0",
     "typescript": "^5.8.2",
     "vaul": "^0.9.9",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",
-    "@next/bundle-analyzer": "15.5.11",
+    "@next/bundle-analyzer": "15.5.29",
     "@types/three": "^0.175.0",
     "@typescript-eslint/eslint-plugin": "^8.43.0",
     "@typescript-eslint/parser": "^8.43.0",
     "eslint": "^9.35.0",
-    "eslint-config-next": "15.5.11"
+    "eslint-config-next": "15.5.29"
   }
 }
