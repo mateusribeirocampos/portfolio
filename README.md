@@ -62,7 +62,7 @@ My scientific background strengthened my analytical thinking and problem-solving
 | Language | TypeScript 5.8 |
 | Styling | Tailwind CSS 3.3, shadcn/ui, Radix UI |
 | Animations | Framer Motion, canvas matrix rain, decoder text, canvas stink-bug swarm (Home only) |
-| Forms | React Hook Form + Zod validation |
+| Forms | Native React forms, validated by the API |
 | i18n | next-i18next, react-i18next (EN / PT-BR) |
 | Theme | next-themes (dark/light mode) |
 | Charts | Recharts |
@@ -228,9 +228,8 @@ portfolio/
 - `X-Content-Type-Options: nosniff`
 - `Strict-Transport-Security` (1 year, includeSubDomains)
 - XSS-safe DOM manipulation (no `innerHTML` or `dangerouslySetInnerHTML`)
-- Input validation at all API boundaries (class-validator + Zod)
+- Input validation at all API boundaries (class-validator)
 - Per-IP rate limiting on contact submissions (5/hour)
-- Zero npm audit vulnerabilities
 
 ---
 
